@@ -8,7 +8,13 @@ from typing import List
 
 import pytest
 import torch
-import torch_geometric.nn
+
+try:
+    import torch_geometric.nn
+
+    _has_torch_geometric = True
+except Exception:
+    _has_torch_geometric = False
 
 from benchmarl.hydra_config import load_model_config_from_hydra
 from benchmarl.models import GnnConfig, model_config_registry
@@ -149,6 +155,8 @@ def test_models_forward_shape(
         or (isinstance(model_name, list) and model_name[0] != "gnn")
     ):
         pytest.skip("gnn model needs agent dim as input")
+    if "gnn" in model_name and not _has_torch_geometric:
+        pytest.skip("torch_geometric unavailable")
 
     torch.manual_seed(0)
 
@@ -237,6 +245,8 @@ def test_share_params_between_models(
         or (isinstance(model_name, list) and model_name[0] != "gnn")
     ):
         pytest.skip("gnn model needs agent dim as input")
+    if "gnn" in model_name and not _has_torch_geometric:
+        pytest.skip("torch_geometric unavailable")
 
     torch.manual_seed(0)
 
@@ -286,6 +296,7 @@ def test_share_params_between_models(
         assert torch.eq(param, second_param).all()
 
 
+@pytest.mark.skipif(not _has_torch_geometric, reason="torch_geometric unavailable")
 class TestGnn:
     @pytest.mark.parametrize("batch_size", [(), (2,), (3, 2)])
     @pytest.mark.parametrize("share_params", [True, False])

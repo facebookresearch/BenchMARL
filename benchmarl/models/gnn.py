@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import importlib
 import inspect
 import warnings
 from dataclasses import dataclass, MISSING
@@ -20,10 +19,18 @@ from torch import nn, Tensor
 
 from benchmarl.models.common import Model, ModelConfig
 
-_has_torch_geometric = importlib.util.find_spec("torch_geometric") is not None
-if _has_torch_geometric:
+try:
     import torch_geometric
     from torch_geometric.transforms import BaseTransform
+
+    _has_torch_geometric = True
+except Exception:
+    # torch_geometric is an optional extra; an installed but broken copy
+    # (e.g. incompatible with the installed torch) must not break importing
+    # benchmarl. GNN models will fail if actually used.
+    _has_torch_geometric = False
+
+if _has_torch_geometric:
 
     class _RelVel(BaseTransform):
         """Transform that reads graph.vel and writes node1.vel - node2.vel in the edge attributes"""
