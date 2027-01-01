@@ -50,8 +50,9 @@ setup(
         "torchrl>=0.13,<0.16",
         "tqdm",
         "hydra-core",
-        "torchvision",
-        "av<14",
+        # These torchcodec versions need torch>=2.11, but don't declare it
+        "torchcodec>=0.12",
+        "torch>=2.11",
         "numpy",
     ],
     extras_require={
