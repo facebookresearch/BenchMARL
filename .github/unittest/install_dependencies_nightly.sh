@@ -6,7 +6,7 @@ python -m pip install flake8 pytest pytest-cov hydra-core tqdm torch_geometric
 
 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-python -m pip install torch torchvision "av<14"
+python -m pip install torch torchvision av
 # Not using nightly torch
 # python -m pip install --pre torch --extra-index-url https://download.pytorch.org/whl/nightly/cpu --force-reinstall
 
@@ -23,3 +23,4 @@ python -m pip install "pybind11[global]"
 
 pip install git+https://github.com/pytorch/tensordict.git
 pip install git+https://github.com/pytorch/rl.git
+pip install urbanmarl
