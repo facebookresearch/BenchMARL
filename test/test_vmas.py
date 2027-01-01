@@ -18,7 +18,8 @@ from benchmarl.algorithms import (
 from benchmarl.algorithms.common import AlgorithmConfig
 from benchmarl.environments import Task, VmasTask
 from benchmarl.experiment import Experiment
-from benchmarl.models import MlpConfig
+from benchmarl.models import GnnConfig, MlpConfig
+from benchmarl.models.common import SequenceModelConfig
 from torch import nn
 from utils import _has_vmas
 from utils_experiment import ExperimentUtils
@@ -112,6 +113,46 @@ class TestVmas:
             task=task,
         )
         experiment.run()
+
+    @pytest.mark.parametrize("algo_config", [MappoConfig, IppoConfig])
+    @pytest.mark.parametrize("sequence", [True, False])
+    @pytest.mark.parametrize("task", [VmasTask.NAVIGATION])
+    def test_ppo_from_pos_gnn_critic_raises(
+        self,
+        algo_config: AlgorithmConfig,
+        sequence: bool,
+        task: Task,
+        experiment_config,
+        mlp_sequence_config,
+    ):
+        gnn_conv = pytest.importorskip("torch_geometric.nn.conv")
+        critic_model_config = GnnConfig(
+            topology="from_pos",
+            self_loops=False,
+            gnn_class=gnn_conv.GraphConv,
+            position_key="pos",
+            pos_features=2,
+            edge_radius=0.5,
+        )
+        if sequence:
+            critic_model_config = SequenceModelConfig(
+                model_configs=[
+                    critic_model_config,
+                    MlpConfig(
+                        num_cells=[4], activation_class=nn.Tanh, layer_class=nn.Linear
+                    ),
+                ],
+                intermediate_sizes=[5],
+            )
+        with pytest.raises(ValueError, match="GNNs in PPO critics with topology"):
+            Experiment(
+                algorithm_config=algo_config.get_from_yaml(),
+                model_config=mlp_sequence_config,
+                critic_model_config=critic_model_config,
+                seed=0,
+                config=experiment_config,
+                task=task.get_from_yaml(),
+            )
 
     @pytest.mark.parametrize(
         "algo_config", [MaddpgConfig, IppoConfig, QmixConfig, MasacConfig]
