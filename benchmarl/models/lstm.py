@@ -151,7 +151,7 @@ class MultiAgentLSTM(torch.nn.Module):
             )
             # Remove all parameters
             TensorDict.from_module(self._empty_lstm).data.to("meta").to_module(
-                self._empty_lstm
+                self._empty_lstm, preserve_module_state=False
             )
 
     def forward(
