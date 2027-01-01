@@ -56,7 +56,17 @@ setup(
     ],
     extras_require={
         "vmas": ["vmas>=1.3.4"],
-        "pettingzoo": ["pettingzoo[all]>=1.24.3"],
+        "pettingzoo": [
+            # PettingZoo 1.26 removed the MPE tasks and Waterworld
+            "pettingzoo>=1.24.3,<1.26",
+            # Requirements of the MPE and SISL tasks. The PettingZoo extras need
+            # box2d-py, which has no wheels for recent Python versions, and allow
+            # pymunk 7, which doesn't work with Waterworld.
+            "box2d",
+            "pygame",
+            "pymunk<7",
+            "scipy",
+        ],
         "meltingpot": ["dm-meltingpot"],
         "gnn": ["torch_geometric"],
         "logging": ["moviepy", "wandb"],

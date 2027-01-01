@@ -65,7 +65,7 @@ PettingZoo
 
 .. code-block:: console
 
-   pip install "pettingzoo[all]"
+   pip install "pettingzoo>=1.24.3,<1.26" box2d pygame "pymunk<7" scipy
 
 MeltingPot
 ^^^^^^^^^^
