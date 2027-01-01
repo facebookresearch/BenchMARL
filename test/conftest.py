@@ -3,7 +3,6 @@
 #  This source code is licensed under the license found in the
 #  LICENSE file in the root directory of this source tree.
 #
-import importlib
 
 import pytest
 
@@ -12,9 +11,12 @@ from benchmarl.models import CnnConfig, GnnConfig, GruConfig, LstmConfig, MlpCon
 from benchmarl.models.common import ModelConfig, SequenceModelConfig
 from torch import nn
 
-_has_torch_geometric = importlib.util.find_spec("torch_geometric") is not None
-if _has_torch_geometric:
+try:
     import torch_geometric.nn.conv
+
+    _has_torch_geometric = True
+except Exception:
+    _has_torch_geometric = False
 
 
 @pytest.fixture
@@ -83,6 +85,8 @@ def cnn_sequence_config() -> ModelConfig:
 
 @pytest.fixture
 def mlp_gnn_sequence_config() -> ModelConfig:
+    if not _has_torch_geometric:
+        pytest.skip("torch_geometric unavailable")
     return SequenceModelConfig(
         model_configs=[
             MlpConfig(num_cells=[8], activation_class=nn.Tanh, layer_class=nn.Linear),
@@ -99,7 +103,8 @@ def mlp_gnn_sequence_config() -> ModelConfig:
 
 @pytest.fixture
 def cnn_gnn_sequence_config() -> ModelConfig:
-
+    if not _has_torch_geometric:
+        pytest.skip("torch_geometric unavailable")
     return SequenceModelConfig(
         model_configs=[
             CnnConfig(
