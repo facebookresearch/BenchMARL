@@ -47,7 +47,7 @@ setup(
     author="Matteo Bettini",
     author_email="mb2389@cl.cam.ac.uk",
     install_requires=[
-        "torchrl>=0.13,<0.16",
+        "torchrl>=0.14.1,<0.16",
         "tqdm",
         "hydra-core",
         # These torchcodec versions need torch>=2.11, but don't declare it
