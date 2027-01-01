@@ -47,11 +47,12 @@ setup(
     author="Matteo Bettini",
     author_email="mb2389@cl.cam.ac.uk",
     install_requires=[
-        "torchrl>=0.10,<0.12",
+        "torchrl>=0.14.1,<0.16",
         "tqdm",
         "hydra-core",
-        "torchvision",
-        "av<14",
+        # These torchcodec versions need torch>=2.11, but don't declare it
+        "torchcodec>=0.12",
+        "torch>=2.11",
         "numpy",
     ],
     extras_require={

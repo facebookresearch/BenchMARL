@@ -100,6 +100,10 @@ Or also clone it locally to access the configs and scripts
 git clone https://github.com/facebookresearch/BenchMARL.git
 pip install -e BenchMARL
 ```
+Evaluation videos are written with [TorchCodec](https://github.com/meta-pytorch/torchcodec), which needs [FFmpeg](https://ffmpeg.org) on your system.
+You can install it with your package manager (e.g., `sudo apt install ffmpeg` or `conda install -c conda-forge ffmpeg`),
+or turn off rendering with `experiment.render=false`.
+
 #### Install environments
 
 All enviornment dependencies are optional in BenchMARL and can be installed separately.

@@ -151,7 +151,7 @@ class MultiAgentGRU(torch.nn.Module):
             )
             # Remove all parameters
             TensorDict.from_module(self._empty_gru).data.to("meta").to_module(
-                self._empty_gru
+                self._empty_gru, preserve_module_state=False
             )
 
     def forward(

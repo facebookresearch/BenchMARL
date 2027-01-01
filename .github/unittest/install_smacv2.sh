@@ -19,3 +19,5 @@ mv *.SC2Map "${map_dir}/SMAC_Maps"
 printf "StarCraft II and SMAC are installed."
 
 pip install git+https://github.com/oxwhirl/smacv2.git
+sudo apt-get update
+sudo apt-get install ffmpeg
