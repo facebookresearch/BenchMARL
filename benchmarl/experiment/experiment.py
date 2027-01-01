@@ -408,7 +408,7 @@ class Experiment(CallbackNotifier):
                             " layer of sequence models"
                         )
 
-        if self.algorithm_config in (MappoConfig, IppoConfig):
+        if isinstance(self.algorithm_config, (MappoConfig, IppoConfig)):
             critic_model_config = self.critic_model_config
             if isinstance(critic_model_config, SequenceModelConfig):
                 critic_model_config = self.critic_model_config.model_configs[0]
