@@ -47,7 +47,7 @@ setup(
     author="Matteo Bettini",
     author_email="mb2389@cl.cam.ac.uk",
     install_requires=[
-        "torchrl>=0.10,<0.12",
+        "torchrl>=0.13,<0.16",
         "tqdm",
         "hydra-core",
         "torchvision",
