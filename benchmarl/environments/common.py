@@ -71,6 +71,9 @@ class TaskClass(abc.ABC):
 
     """
 
+    # Opt in when repeated calls to the same factory would clone the RNG stream.
+    seed_batched_envs = False
+
     def __init__(self, name: str, config: Dict[str, Any]):
         self.name = name
         if config is None:
