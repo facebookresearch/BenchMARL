@@ -238,6 +238,7 @@ determine the training strategy. Here is a table with the currently implemented 
 
 | Name                                                                                                                                        | On/Off policy | Actor-critic | Full-observability in critic | Action compatibility  | Probabilistic actor |   
 |---------------------------------------------------------------------------------------------------------------------------------------------|---------------|--------------|------------------------------|-----------------------|---------------------|
+| [HAPPO](https://arxiv.org/abs/2109.11251)                                                                                                   | On            | Yes          | Yes                          | Continuous + Discrete | Yes                 |
 | [MAPPO](https://arxiv.org/abs/2103.01955)                                                                                                   | On            | Yes          | Yes                          | Continuous + Discrete | Yes                 |   
 | [IPPO](https://arxiv.org/abs/2011.09533)                                                                                                    | On            | Yes          | No                           | Continuous + Discrete | Yes                 |  
 | [MADDPG](https://arxiv.org/abs/1706.02275)                                                                                                  | Off           | Yes          | Yes                          | Continuous            | No                  | 
@@ -248,6 +249,10 @@ determine the training strategy. Here is a table with the currently implemented 
 | [VDN](https://arxiv.org/abs/1706.05296)                                                                                                     | Off           | No           | NA                           | Discrete              | No                  |  
 | [IQL](https://www.semanticscholar.org/paper/Multi-Agent-Reinforcement-Learning%3A-Independent-Tan/59de874c1e547399b695337bcff23070664fa66e) | Off           | No           | NA                           | Discrete              | No                  |  
 
+
+For sequential HAPPO updates within each group, run
+`python benchmarl/run.py algorithm=happo task=vmas/balance experiment.share_policy_params=false`.
+With shared parameters, HAPPO updates each group's policy as a single unit.
 
 **Tasks**. Tasks are scenarios from a specific environment which constitute the MARL
 challenge to solve.

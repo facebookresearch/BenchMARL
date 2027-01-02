@@ -7,6 +7,7 @@
 import pytest
 from benchmarl.algorithms import (
     algorithm_config_registry,
+    HappoConfig,
     IddpgConfig,
     IppoConfig,
     IsacConfig,
@@ -114,7 +115,7 @@ class TestVmas:
         )
         experiment.run()
 
-    @pytest.mark.parametrize("algo_config", [MappoConfig, IppoConfig])
+    @pytest.mark.parametrize("algo_config", [MappoConfig, IppoConfig, HappoConfig])
     @pytest.mark.parametrize("sequence", [True, False])
     @pytest.mark.parametrize("task", [VmasTask.NAVIGATION])
     def test_ppo_from_pos_gnn_critic_raises(
@@ -155,7 +156,7 @@ class TestVmas:
             )
 
     @pytest.mark.parametrize(
-        "algo_config", [MaddpgConfig, IppoConfig, QmixConfig, MasacConfig]
+        "algo_config", [MaddpgConfig, IppoConfig, QmixConfig, MasacConfig, HappoConfig]
     )
     @pytest.mark.parametrize("task", [VmasTask.NAVIGATION])
     def test_gru(
@@ -227,7 +228,7 @@ class TestVmas:
         )
 
     @pytest.mark.parametrize(
-        "algo_config", [QmixConfig, IppoConfig, MaddpgConfig, MasacConfig]
+        "algo_config", [QmixConfig, IppoConfig, MaddpgConfig, MasacConfig, HappoConfig]
     )
     @pytest.mark.parametrize("task", [VmasTask.NAVIGATION])
     @pytest.mark.parametrize("share_params", [True, False])

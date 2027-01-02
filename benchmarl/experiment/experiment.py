@@ -31,7 +31,7 @@ from torchrl.envs.utils import ExplorationType, set_exploration_type, step_mdp
 from torchrl.record.loggers import generate_exp_name
 from tqdm import tqdm
 
-from benchmarl.algorithms import IppoConfig, MappoConfig
+from benchmarl.algorithms import HappoConfig, IppoConfig, MappoConfig
 
 from benchmarl.algorithms.common import AlgorithmConfig
 from benchmarl.environments import Task, TaskClass
@@ -408,7 +408,7 @@ class Experiment(CallbackNotifier):
                             " layer of sequence models"
                         )
 
-        if isinstance(self.algorithm_config, (MappoConfig, IppoConfig)):
+        if isinstance(self.algorithm_config, (MappoConfig, IppoConfig, HappoConfig)):
             critic_model_config = self.critic_model_config
             if isinstance(critic_model_config, SequenceModelConfig):
                 critic_model_config = self.critic_model_config.model_configs[0]
@@ -730,27 +730,17 @@ class Experiment(CallbackNotifier):
 
             # Loop over groups
             training_start = time.time()
-            for group in self.train_group_map.keys():
+            self.algorithm.on_train_batch_start(batch)
+            for group in self.algorithm.get_group_train_order(
+                list(self.train_group_map.keys())
+            ):
                 group_batch = batch.exclude(*self._get_excluded_keys(group)).to(
                     self.config.train_device
                 )
                 group_batch = self.algorithm.process_batch(group, group_batch)
-                if not self.algorithm.has_rnn:
-                    group_batch = group_batch.reshape(-1)
-
-                group_buffer = self.replay_buffers[group]
-                group_buffer.extend(group_batch.to(group_buffer.storage.device))
-
-                training_tds = []
-                for _ in range(self.config.n_optimizer_steps(self.on_policy)):
-                    for _ in range(
-                        -(
-                            -self.config.train_batch_size(self.on_policy)
-                            // self.config.train_minibatch_size(self.on_policy)
-                        )
-                    ):
-                        training_tds.append(self._optimizer_loop(group))
-                training_td = torch.stack(training_tds)
+                training_td = self.algorithm.train_group(group, group_batch)
+                if training_td is None:
+                    training_td = self._train_group(group, group_batch)
                 self.logger.log_training(
                     group, training_td, step=self.n_iters_performed
                 )
@@ -832,6 +822,24 @@ class Experiment(CallbackNotifier):
                 excluded_keys += [other_group, ("next", other_group)]
         excluded_keys += ["info", (group, "info"), ("next", group, "info")]
         return excluded_keys
+
+    def _train_group(self, group: str, group_batch: TensorDictBase) -> TensorDictBase:
+        if not self.algorithm.has_rnn:
+            group_batch = group_batch.reshape(-1)
+
+        group_buffer = self.replay_buffers[group]
+        group_buffer.extend(group_batch.to(group_buffer.storage.device))
+
+        training_tds = []
+        for _ in range(self.config.n_optimizer_steps(self.on_policy)):
+            for _ in range(
+                -(
+                    -self.config.train_batch_size(self.on_policy)
+                    // self.config.train_minibatch_size(self.on_policy)
+                )
+            ):
+                training_tds.append(self._optimizer_loop(group))
+        return torch.stack(training_tds)
 
     def _optimizer_loop(self, group: str) -> TensorDictBase:
         subdata = self.replay_buffers[group].sample().to(self.config.train_device)

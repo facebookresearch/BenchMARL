@@ -6,6 +6,7 @@
 
 from .common import Algorithm, AlgorithmConfig
 from .ensemble import EnsembleAlgorithm, EnsembleAlgorithmConfig
+from .happo import Happo, HappoConfig
 from .iddpg import Iddpg, IddpgConfig
 from .ippo import Ippo, IppoConfig
 from .iql import Iql, IqlConfig
@@ -17,6 +18,8 @@ from .qmix import Qmix, QmixConfig
 from .vdn import Vdn, VdnConfig
 
 classes = [
+    "Happo",
+    "HappoConfig",
     "Iddpg",
     "IddpgConfig",
     "Ippo",
@@ -40,6 +43,7 @@ classes = [
 # A registry mapping "algoname" to its config dataclass
 # This is used to aid loading of algorithms from yaml
 algorithm_config_registry = {
+    "happo": HappoConfig,
     "mappo": MappoConfig,
     "ippo": IppoConfig,
     "maddpg": MaddpgConfig,
