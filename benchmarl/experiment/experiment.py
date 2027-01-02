@@ -458,15 +458,20 @@ class Experiment(CallbackNotifier):
             device=self.config.sampling_device,
         )
 
-        transforms_env = self.task.get_env_transforms(test_env)
-        transforms_training = transforms_env + [
-            self.task.get_reward_sum_transform(test_env)
-        ]
-        transforms_env = Compose(*transforms_env)
-        transforms_training = Compose(*transforms_training)
+        # Explicit train/test transform references, for _copy_env_transform_params.
+        self._test_env_transforms = Compose(*self.task.get_env_transforms(test_env))
+        self._train_env_transforms = self._test_env_transforms.clone()
+        # Test transforms are always frozen (modules() also reaches nested ones).
+        for module in self._test_env_transforms.modules():
+            if hasattr(module, "freeze"):
+                module.freeze()
+        transforms_training = Compose(
+            *self._train_env_transforms,
+            self.task.get_reward_sum_transform(test_env),
+        )
 
         # Initialize test env
-        self.test_env = TransformedEnv(test_env, transforms_env.clone()).to(
+        self.test_env = TransformedEnv(test_env, self._test_env_transforms).to(
             self.config.sampling_device
         )
 
@@ -486,21 +491,32 @@ class Experiment(CallbackNotifier):
             )()
             env_func = _add_rnn_transforms(env_func, self.group_map, self.model_config)
 
-        # Initialize train env
+        # First env gets the live training transforms; later envs get clones.
         if self.test_env.batch_size == ():
             # If the environment is not vectorized, we simulate vectorization using parallel or serial environments
             env_class = (
                 SerialEnv if not self.config.parallel_collection else ParallelEnv
             )
-            self.env_func = lambda: TransformedEnv(
-                env_class(self.config.n_envs_per_worker(self.on_policy), env_func),
-                transforms_training.clone(),
-            )
+
+            def make_env():
+                return env_class(
+                    self.config.n_envs_per_worker(self.on_policy), env_func
+                )
+
         else:
             # Otherwise it is already vectorized
-            self.env_func = lambda: TransformedEnv(
-                env_func(), transforms_training.clone()
+            make_env = env_func
+        live_transforms = [transforms_training]
+
+        def env_func_with_transforms():
+            transforms = (
+                live_transforms.pop()
+                if live_transforms
+                else transforms_training.clone()
             )
+            return TransformedEnv(make_env(), transforms)
+
+        self.env_func = env_func_with_transforms
 
     def _setup_algorithm(self):
         self.algorithm = self.algorithm_config.get_algorithm(experiment=self)
@@ -886,6 +902,20 @@ class Experiment(CallbackNotifier):
 
         return float(total_norm)
 
+    def _copy_env_transform_params(self):
+        """Copy train env transform parameters (e.g. VecNorm) to test."""
+        self._load_env_transform_state(
+            self._test_env_transforms, self._train_env_transforms.state_dict()
+        )
+
+    @staticmethod
+    def _load_env_transform_state(transforms, state):
+        # Skip None state from uninitialized transforms.
+        transforms.load_state_dict(
+            {key: value for key, value in state.items() if value is not None},
+            strict=False,
+        )
+
     @local_seed()
     @torch.no_grad()
     def _evaluation_loop(self):
@@ -899,6 +929,7 @@ class Experiment(CallbackNotifier):
                     "Static evaluation is not guaranteed."
                 )
         evaluation_start = time.time()
+        self._copy_env_transform_params()
         with set_exploration_type(
             ExplorationType.DETERMINISTIC
             if self.config.evaluation_deterministic_actions
@@ -972,6 +1003,7 @@ class Experiment(CallbackNotifier):
         )
         if not self.config.collect_with_grad:
             state_dict.update({"collector": self.collector.state_dict()})
+        state_dict.update({"env_transforms": self._train_env_transforms.state_dict()})
         self._on_state_dict(state_dict)
         return state_dict
 
@@ -990,6 +1022,12 @@ class Experiment(CallbackNotifier):
                 )
         if not self.config.collect_with_grad:
             self.collector.load_state_dict(state_dict["collector"])
+        # Old checkpoints: collector load already restored train transforms.
+        if "env_transforms" in state_dict:
+            self._load_env_transform_state(
+                self._train_env_transforms, state_dict["env_transforms"]
+            )
+        self._copy_env_transform_params()
         self.total_time = state_dict["state"]["total_time"]
         self.total_frames = state_dict["state"]["total_frames"]
         self.n_iters_performed = state_dict["state"]["n_iters_performed"]
