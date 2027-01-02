@@ -55,6 +55,29 @@ class TestVmas:
         )
         experiment.run()
 
+    @pytest.mark.parametrize("share_param_critic", [True, False])
+    @pytest.mark.parametrize("task", [VmasTask.BALANCE, VmasTask.SIMPLE_TAG])
+    def test_masac_decoupled_discrete_values(
+        self,
+        task: Task,
+        share_param_critic: bool,
+        experiment_config,
+        mlp_sequence_config,
+    ):
+        # SIMPLE_TAG has multiple groups and no global state
+        algo_config = MasacConfig.get_from_yaml()
+        algo_config.coupled_discrete_values = False
+        algo_config.share_param_critic = share_param_critic
+        experiment_config.prefer_continuous_actions = False
+        experiment = Experiment(
+            algorithm_config=algo_config,
+            model_config=mlp_sequence_config,
+            seed=0,
+            config=experiment_config,
+            task=task.get_from_yaml(),
+        )
+        experiment.run()
+
     @pytest.mark.parametrize("algo_config", [IppoConfig, MasacConfig])
     @pytest.mark.parametrize("task", list(VmasTask))
     def test_all_tasks(

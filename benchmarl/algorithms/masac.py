@@ -407,7 +407,10 @@ class Masac(Algorithm):
                 }
             )
         else:
-            observation_keys = list(self.observation_spec.keys(True, True))
+            observation_keys = [
+                unravel_key((group, key))
+                for key in self.observation_spec[group].keys(True, True)
+            ]
 
             def process_keys(*observation_values):
                 return_values = []
