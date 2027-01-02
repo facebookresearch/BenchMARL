@@ -49,6 +49,8 @@ determine the training strategy. Here is a table with the currently implemented 
     +---------------------------------------+---------------+--------------+------------------------------+-----------------------+---------------------+--+
     |                       Algorithm       | On/Off policy | Actor-critic | Full-observability in critic | Action compatibility  | Probabilistic actor |  |
     +=======================================+===============+==============+==============================+=======================+=====================+==+
+    | :class:`~benchmarl.algorithms.Happo`  |      On       |     Yes      |             Yes              | Continuous + Discrete |         Yes         |  |
+    +---------------------------------------+---------------+--------------+------------------------------+-----------------------+---------------------+--+
     | :class:`~benchmarl.algorithms.Mappo`  |      On       |     Yes      |             Yes              | Continuous + Discrete |         Yes         |  |
     +---------------------------------------+---------------+--------------+------------------------------+-----------------------+---------------------+--+
     | :class:`~benchmarl.algorithms.Ippo`   |      On       |     Yes      |              No              | Continuous + Discrete |         Yes         |  |

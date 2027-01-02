@@ -348,6 +348,20 @@ class Algorithm(ABC):
         """
         raise NotImplementedError
 
+    def on_train_batch_start(self, batch: TensorDictBase) -> None:
+        """Initialize any state shared by groups for this collection batch."""
+        return None
+
+    def get_group_train_order(self, groups: List[str]) -> List[str]:
+        """Return the order in which to train the selected groups."""
+        return groups
+
+    def train_group(
+        self, group: str, group_batch: TensorDictBase
+    ) -> Optional[TensorDictBase]:
+        """Train on a processed batch, or return None for the default training loop."""
+        return None
+
     def process_loss_vals(
         self, group: str, loss_vals: TensorDictBase
     ) -> TensorDictBase:

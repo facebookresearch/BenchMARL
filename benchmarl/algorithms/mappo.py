@@ -76,10 +76,16 @@ class Mappo(Algorithm):
     #############################
 
     def _get_loss(
-        self, group: str, policy_for_loss: TensorDictModule, continuous: bool
+        self,
+        group: str,
+        policy_for_loss: TensorDictModule,
+        continuous: bool,
+        *,
+        loss_class: Type[ClipPPOLoss] = ClipPPOLoss,
+        **loss_kwargs
     ) -> Tuple[LossModule, bool]:
         # Loss
-        loss_module = ClipPPOLoss(
+        loss_module = loss_class(
             actor=policy_for_loss,
             critic=self.get_critic(group),
             clip_epsilon=self.clip_epsilon,
@@ -87,6 +93,7 @@ class Mappo(Algorithm):
             critic_coeff=self.critic_coef,
             loss_critic_type=self.loss_critic_type,
             normalize_advantage=False,
+            **loss_kwargs
         )
         loss_module.set_keys(
             reward=(group, "reward"),
@@ -108,6 +115,9 @@ class Mappo(Algorithm):
             "loss_objective": list(loss.actor_network_params.flatten_keys().values()),
             "loss_critic": list(loss.critic_network_params.flatten_keys().values()),
         }
+
+    def _has_action_mask(self, group: str) -> bool:
+        return self.action_mask_spec is not None
 
     def _get_policy_for_loss(
         self, group: str, model_config: ModelConfig, continuous: bool
@@ -173,7 +183,7 @@ class Mappo(Algorithm):
             )
 
         else:
-            if self.action_mask_spec is None:
+            if not self._has_action_mask(group):
                 policy = ProbabilisticActor(
                     module=actor_module,
                     spec=self.action_spec[group, "action"],
@@ -206,6 +216,11 @@ class Mappo(Algorithm):
         return policy_for_loss
 
     def process_batch(self, group: str, batch: TensorDictBase) -> TensorDictBase:
+        return self._process_batch(group, batch, self.get_loss_and_updater(group)[0])
+
+    def _process_batch(
+        self, group: str, batch: TensorDictBase, loss: ClipPPOLoss
+    ) -> TensorDictBase:
         keys = list(batch.keys(True, True))
         group_shape = batch.get(group).shape
 
@@ -232,7 +247,6 @@ class Mappo(Algorithm):
                 batch.get(("next", "reward")).unsqueeze(-1).expand((*group_shape, 1)),
             )
 
-        loss = self.get_loss_and_updater(group)[0]
         if self.minibatch_advantage:
             increment = -(
                 -self.experiment.config.train_minibatch_size(self.on_policy)

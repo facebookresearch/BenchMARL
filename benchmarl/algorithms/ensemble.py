@@ -48,6 +48,15 @@ class EnsembleAlgorithm(Algorithm):
     def process_batch(self, group: str, batch: TensorDictBase) -> TensorDictBase:
         return self.algorithms_map[group].process_batch(group, batch)
 
+    def on_train_batch_start(self, batch: TensorDictBase) -> None:
+        for algorithm in self.algorithms_map.values():
+            algorithm.on_train_batch_start(batch)
+
+    def train_group(
+        self, group: str, group_batch: TensorDictBase
+    ) -> Optional[TensorDictBase]:
+        return self.algorithms_map[group].train_group(group, group_batch)
+
     def process_loss_vals(
         self, group: str, loss_vals: TensorDictBase
     ) -> TensorDictBase:
