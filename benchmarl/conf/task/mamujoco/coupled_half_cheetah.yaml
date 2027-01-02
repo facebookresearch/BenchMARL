@@ -1,0 +1,3 @@
+agent_conf: "1p1"
+agent_obsk: 1
+max_cycles: 1000

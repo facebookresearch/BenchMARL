@@ -68,6 +68,13 @@ setup(
             "pymunk<7",
             "scipy",
         ],
+        "mamujoco": [
+            # Robotics main replaces mamujoco_v1 with the PettingZoo registry.
+            "gymnasium-robotics==1.4.3",
+            # CoupledHalfCheetah requires the pre-3.6 tendon Jacobian API.
+            "mujoco>=3.4.0,<=3.5.0",
+            "pettingzoo>=1.24.3,<1.26",
+        ],
         "meltingpot": ["dm-meltingpot"],
         "gnn": ["torch_geometric"],
         "logging": ["moviepy", "wandb"],
