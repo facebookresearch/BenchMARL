@@ -253,3 +253,34 @@ class TestVmas:
             task=task,
         )
         experiment.run()
+
+    @pytest.mark.parametrize(
+        "algo_config",
+        [
+            algo_config
+            for algo_config in algorithm_config_registry.values()
+            if not algo_config.on_policy()
+        ],
+    )
+    @pytest.mark.parametrize("task", [VmasTask.BALANCE])
+    def test_prioritized_replay_buffer(
+        self,
+        algo_config: AlgorithmConfig,
+        task: Task,
+        experiment_config,
+        mlp_sequence_config,
+    ):
+        experiment_config.off_policy_use_prioritized_replay_buffer = True
+        experiment_config.off_policy_train_batch_size = 20
+        experiment = Experiment(
+            algorithm_config=algo_config.get_from_yaml(),
+            model_config=mlp_sequence_config,
+            seed=0,
+            config=experiment_config,
+            task=task.get_from_yaml(),
+        )
+        experiment.run()
+
+        for replay_buffer in experiment.replay_buffers.values():
+            # The importance weights are all 1 if the priorities are never updated
+            assert (replay_buffer.sample(100)["priority_weight"] < 1).any()
