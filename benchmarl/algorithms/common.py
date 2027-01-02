@@ -165,6 +165,7 @@ class Algorithm(ABC):
             sampling_size = -(-sampling_size // sequence_length)
 
         # Sampler
+        priority_key = (group, "td_error")
         if self.on_policy:
             sampler = SamplerWithoutReplacement()
         elif self.experiment_config.off_policy_use_prioritized_replay_buffer:
@@ -173,6 +174,10 @@ class Algorithm(ABC):
                 self.experiment_config.off_policy_prb_alpha,
                 self.experiment_config.off_policy_prb_beta,
             )
+            # Read the priority from where the loss writes it. Losses with a mixer
+            # (QMIX, VDN) have one priority per group, not nested under the group
+            loss = self.get_loss_and_updater(group)[0]
+            priority_key = getattr(loss.tensor_keys, "priority", priority_key)
         else:
             sampler = RandomSampler()
 
@@ -193,7 +198,7 @@ class Algorithm(ABC):
             storage=storage,
             sampler=sampler,
             batch_size=sampling_size,
-            priority_key=(group, "td_error"),
+            priority_key=priority_key,
             transform=Compose(*transforms) if transforms is not None else None,
         )
 
