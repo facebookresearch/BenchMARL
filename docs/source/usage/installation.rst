@@ -72,6 +72,23 @@ PettingZoo
 
    pip install "pettingzoo>=1.24.3,<1.26" box2d pygame "pymunk<7" scipy
 
+MaMuJoCo
+^^^^^^^^
+Gymnasium-Robotics 1.4.3 requires Python 3.11 or later. Install the
+optional dependencies from the BenchMARL repository root.
+
+.. code-block:: console
+
+   pip install -e ".[mamujoco]"
+
+The extra targets the ``mamujoco_v1`` API of Gymnasium-Robotics 1.4.3
+and MuJoCo 3.4.0 through 3.5.0. CoupledHalfCheetah in that release requires
+the older `tendon Jacobian API <https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/428>`__.
+The `new PettingZoo registry <https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/413>`__
+uses a different entry point.
+
+See :class:`~benchmarl.environments.MaMuJoCoTask` for task selection and partitioning.
+
 MeltingPot
 ^^^^^^^^^^
 :github:`null` `GitHub <https://github.com/google-deepmind/meltingpot>`__

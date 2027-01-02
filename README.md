@@ -119,6 +119,20 @@ pip install vmas
 pip install "pettingzoo>=1.24.3,<1.26" box2d pygame "pymunk<7" scipy
 ```
 
+##### MaMuJoCo
+For [Multi-Agent MuJoCo](https://robotics.farama.org/envs/MaMuJoCo/), use Python 3.11 or later and install the optional dependencies from the repository root.
+```bash
+pip install -e ".[mamujoco]"
+```
+
+Select `task=mamujoco/half_cheetah` or call `MaMuJoCoTask.HALF_CHEETAH.get_from_yaml()`.
+The default `2x3` partition assigns three joints to each of two agents.
+For six agents controlling one joint each, set `task.agent_conf=6x1`.
+Use `task.agent_obsk` for the observation radius and `task.max_cycles` for the episode limit.
+See the [task configurations](benchmarl/conf/task/mamujoco) for the other scenarios
+and the [observation and compatibility notes](docs/source/modules/environments.rst#mamujoco)
+before comparing policies across simulator versions.
+
 ##### MeltingPot
 ```bash
 pip install dm-meltingpot
@@ -259,6 +273,7 @@ They differ based on many aspects, here is a table with the current environments
 | [SMACv2](https://github.com/oxwhirl/smacv2)                         | [15](benchmarl/conf/task/smacv2)     | Cooperative               | Yes          | Global                        | Discrete              |        No        |
 | [MPE](https://github.com/openai/multiagent-particle-envs)           | [8](benchmarl/conf/task/pettingzoo)  | Cooperative + Competitive | Yes          | Shared + Independent          | Continuous + Discrete |        No        |
 | [SISL](https://github.com/sisl/MADRL)                               | [2](benchmarl/conf/task/pettingzoo)  | Cooperative               | No           | Shared                        | Continuous            |        No        |
+| [MaMuJoCo](https://robotics.farama.org/envs/MaMuJoCo/)              | [14](benchmarl/conf/task/mamujoco)   | Cooperative               | Yes          | Shared                        | Continuous            |        No        |
 | [MeltingPot](https://github.com/google-deepmind/meltingpot)         | [49](benchmarl/conf/task/meltingpot) | Cooperative + Competitive | Yes          | Independent                   | Discrete              |        No        |
 | [MAgent2](https://github.com/Farama-Foundation/magent2)             | [1](benchmarl/conf/task/magent)      | Cooperative + Competitive | Yes          | Global in groups              | Discrete              |        No        |
 
