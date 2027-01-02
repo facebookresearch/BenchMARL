@@ -1,0 +1,33 @@
+name: mamujoco_tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  mamujoco:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        env:
+          PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+        run: bash -e .github/unittest/install_dependencies.sh
+      - name: Install MaMuJoCo
+        run: bash .github/unittest/install_mamujoco.sh
+      - name: Test MaMuJoCo
+        run: |
+          # Missing optional dependencies must fail this job instead of skipping tests.
+          python -c "import mujoco, pettingzoo; from gymnasium_robotics import mamujoco_v1"
+          xvfb-run -a -s "-screen 0 1024x768x24" python -m pytest -q test/test_mamujoco.py

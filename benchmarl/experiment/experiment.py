@@ -492,10 +492,17 @@ class Experiment(CallbackNotifier):
             env_class = (
                 SerialEnv if not self.config.parallel_collection else ParallelEnv
             )
-            self.env_func = lambda: TransformedEnv(
-                env_class(self.config.n_envs_per_worker(self.on_policy), env_func),
-                transforms_training.clone(),
-            )
+
+            def make_batched_env():
+                count = self.config.n_envs_per_worker(self.on_policy)
+                env = env_class(count, env_func)
+                # TorchRL derives a distinct seed for each worker. Do this before
+                # Collector caches the initial observations.
+                if self.task.seed_batched_envs and count > 1 and self.seed is not None:
+                    env.set_seed(self.seed)
+                return TransformedEnv(env, transforms_training.clone())
+
+            self.env_func = make_batched_env
         else:
             # Otherwise it is already vectorized
             self.env_func = lambda: TransformedEnv(

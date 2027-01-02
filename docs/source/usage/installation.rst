@@ -72,6 +72,27 @@ PettingZoo
 
    pip install "pettingzoo>=1.24.3,<1.26" box2d pygame "pymunk<7" scipy
 
+MaMuJoCo
+^^^^^^^^
+With Python 3.11 or later, install the optional dependencies from the
+BenchMARL repository root.
+
+.. code-block:: console
+
+   pip install -e ".[mamujoco]"
+
+The extra uses the ``mamujoco_v1`` API of Gymnasium-Robotics 1.4.x
+with ``pettingzoo>=1.24.3,<1.29`` and ``mujoco>=3.4,<3.6``.
+CoupledHalfCheetah requires
+the older `tendon Jacobian API <https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/428>`__.
+The `new PettingZoo registry <https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/413>`__
+uses a different entry point.
+
+On headless Linux, run the rendering test with a virtual display using
+``xvfb-run -a python -m pytest -q test/test_mamujoco.py``.
+
+See :class:`~benchmarl.environments.MaMuJoCoTask` for task selection and partitioning.
+
 MeltingPot
 ^^^^^^^^^^
 :github:`null` `GitHub <https://github.com/google-deepmind/meltingpot>`__

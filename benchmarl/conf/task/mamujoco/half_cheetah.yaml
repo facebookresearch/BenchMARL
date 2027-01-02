@@ -1,0 +1,3 @@
+agent_conf: "2x3"
+agent_obsk: 1
+max_cycles: 1000
