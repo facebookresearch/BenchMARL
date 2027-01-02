@@ -202,6 +202,19 @@ def test_matches_mamujoco(task_name, scenario, agent_conf, agent_obsk):
 
 
 @_requires_mamujoco
+def test_mamujoco_render():
+    task = MaMuJoCoTask.HALF_CHEETAH.get_from_yaml()
+    with closing(_make_env(task)) as env:
+        assert task.has_render(env)
+        td = env.reset(seed=17)
+        frame = np.asarray(task.render_callback(None, env, td))
+        assert frame.ndim == 3 and frame.shape[-1] == 3
+        assert frame.dtype == np.uint8
+        assert frame.size > 0
+        assert np.any(frame != frame[0, 0])
+
+
+@_requires_mamujoco
 def test_single_segment_ant():
     from torchrl.envs import check_env_specs
 

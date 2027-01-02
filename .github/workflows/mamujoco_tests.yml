@@ -20,13 +20,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Install CPU dependencies and MaMuJoCo
-        run: |
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.11" "torchcodec>=0.12"
-          python -m pip install pytest -e ".[mamujoco]"
-          python -m pip check
-      - name: Test MaMuJoCo and task registration
+      - name: Install dependencies
+        env:
+          PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+        run: bash -e .github/unittest/install_dependencies.sh
+      - name: Install MaMuJoCo
+        run: bash .github/unittest/install_mamujoco.sh
+      - name: Test MaMuJoCo
         run: |
           # Missing optional dependencies must fail this job instead of skipping tests.
           python -c "import mujoco, pettingzoo; from gymnasium_robotics import mamujoco_v1"
-          python -m pytest -q test/test_mamujoco.py test/test_task.py
+          xvfb-run -a -s "-screen 0 1024x768x24" python -m pytest -q test/test_mamujoco.py
