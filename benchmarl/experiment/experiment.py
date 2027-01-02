@@ -499,9 +499,14 @@ class Experiment(CallbackNotifier):
             )
 
             def make_env():
-                return env_class(
-                    self.config.n_envs_per_worker(self.on_policy), env_func
-                )
+                env = env_class(self.config.n_envs_per_worker(self.on_policy), env_func)
+                # Derive a distinct seed per worker (they share self.seed).
+                if self.seed is not None:
+                    try:
+                        env.set_seed(self.seed)
+                    except NotImplementedError:
+                        pass  # Env does not support seeding (e.g. MeltingPot)
+                return env
 
         else:
             # Otherwise it is already vectorized
